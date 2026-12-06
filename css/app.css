@@ -464,3 +464,9 @@ a.btn.primary { color: var(--blade-ink); }
 .ib-r { background: var(--ok-soft); border-radius: 8px; padding: 8px 12px; white-space: pre-wrap; }
 .ib-r span { font-weight: 700; color: var(--ok); }
 .inbox { margin-bottom: 24px; }
+
+/* 元鼎 · arkdein maker mark */
+.ft .ad { margin-top: 6px; }
+.ft .ad-mark { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.ft .ad-mark:hover { text-decoration: underline; }
+.ft .ad-mark svg { flex: none; }

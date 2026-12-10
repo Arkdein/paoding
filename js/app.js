@@ -235,7 +235,7 @@
     if (bossTimer) { clearInterval(bossTimer); bossTimer = null; }
     view = v;
     document.body.dataset.view = v;
-    document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.dataset.v === v || (v === 'card' && a.dataset.v === 'learn') || ((v === 'teacher' || v === 'review' || v === 'report') && a.dataset.v === 'me') ? 'page' : 'false'));
+    document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.dataset.v === v || (v === 'bossintro' && a.dataset.v === 'boss') || (v === 'card' && a.dataset.v === 'learn') || ((v === 'teacher' || v === 'review' || v === 'report') && a.dataset.v === 'me') ? 'page' : 'false'));
     const m = $('#main');
     if (v === 'home') m.innerHTML = homeHTML(), bindHome();
     else if (v === 'learn') m.innerHTML = learnHTML(), bindLearn();
@@ -244,6 +244,7 @@
     else if (v === 'review') m.innerHTML = reviewHTML(), bindReview();
     else if (v === 'teacher') m.innerHTML = teacherHTML(), bindTeacher();
     else if (v === 'report') m.innerHTML = reportHTML(), bindReport();
+    else if (v === 'bossintro') m.innerHTML = bossIntroHTML(), bindBossIntro();
     else if (v === 'practice') renderPractice();
     renderHeader();
     if (v !== 'practice') window.scrollTo(0, 0);
@@ -336,7 +337,7 @@
       '<div class="hero-text"><h1 class="brand">庖丁<span>层次分析练习</span></h1>' +
       '<blockquote class="motto">依乎天理，批大郤，导大窾，因其固然。<span>Follow the natural grain; strike the large gaps; guide the blade through the openings. 《庄子·养生主》</span></blockquote></div>' +
       '<div class="goal"><svg viewBox="0 0 52 52" width="72" height="72" aria-hidden="true"><circle cx="26" cy="26" r="22" class="ring-bg"/><circle cx="26" cy="26" r="22" class="ring-fg" stroke-dasharray="' + (C * ring).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 26 26)"/></svg><div class="goal-num"><b>' + dn + '</b>/' + DAILY_GOAL + '</div><p>今日目标</p></div>' +
-      '</section>' + daily + recHTML() +
+      '</section>' + resumeHTML() + daily + recHTML() +
       (BANK.meta && BANK.meta.sample ? '<p class="sample-note">' + esc(BANK.meta.label) + '</p>' : '') +
       '<h2 class="sec-title">练习 <span>Practice</span></h2><div class="modes">' +
       sets.map(s => { const pr = setProgress(s); return '<button class="mode" data-set="' + s.id + '"><span class="mode-t">' + esc(s.title) + '</span><span class="mode-en">' + esc(s.en) + '</span><span class="mode-d">' + esc(s.desc) + '</span><span class="meter" aria-label="完成 ' + pr.d + ' / ' + pr.n + '"><i style="width:' + (pr.n ? pr.d / pr.n * 100 : 0) + '%"></i></span><span class="mode-n">' + pr.d + ' / ' + pr.n + '</span></button>'; }).join('') +
@@ -349,7 +350,9 @@
     const m = $('#main');
     m.querySelectorAll('[data-set]').forEach(b => b.onclick = () => startSet(b.dataset.set));
     m.querySelectorAll('[data-start-item]').forEach(b => b.onclick = () => startSession({ mode: 'single', ids: [b.dataset.startItem], title: '今日一句' }));
-    const bb = m.querySelector('[data-boss]'); if (bb) bb.onclick = startBoss;
+    const bb = m.querySelector('[data-boss]'); if (bb) bb.onclick = () => go('bossintro');
+    const rs = $('#resume-go'); if (rs) rs.onclick = resumeSess;
+    const rx = $('#resume-x'); if (rx) rx.onclick = () => { clearSaved(); sess = null; go('home'); };
     const rv = m.querySelector('[data-review]'); if (rv) rv.onclick = () => go('review');
     const rg = $('#rec-go'); if (rg) rg.onclick = startRec;
   }
@@ -405,7 +408,7 @@
     go('practice');
     if (sess.mode === 'boss') {
       bossTimer = setInterval(() => {
-        if (!sess || sess.over || !$('#ask').hidden) return;
+        if (!sess || sess.over || !$('#ask').hidden || document.hidden || $('#pv-confirm')) return;
         sess.timeLeft--; const el = $('#pv-timer'); if (el) { el.textContent = fmtTime(sess.timeLeft); el.classList.toggle('low', sess.timeLeft <= 30); }
         if (sess.timeLeft <= 0) endBoss(true);
       }, 1000);
@@ -415,6 +418,16 @@
     const set = BANK.sets.find(s => s.boss); if (!set) return;
     startSession({ mode: 'boss', ids: shuffle(set.items).slice(0, BOSS_ITEMS).map(i => i.id), title: set.title });
   }
+  function bossIntroHTML() {
+    const set = BANK.sets.find(s => s.boss); if (!set) return '';
+    return '<button class="back" data-back>‹ 返回</button><section class="boss-intro"><p class="eyebrow">' + esc(set.en || 'Challenge') + '</p><h1 class="page-title">' + esc(set.title) + '</h1>' +
+      '<ul class="rules"><li><b>' + BOSS_ITEMS + ' 句</b>，限时 <b>' + (BOSS_TIME / 60) + ' 分钟</b>。点“开始挑战”后才计时。</li><li>同样的词，不同的结构：先读懂意思，再决定第一刀。</li><li>一次切对连击加分；每层两次未中会直接给出答案。</li><li>没有提示。全部完成后，剩余时间 ×2 记入奖励。</li></ul>' +
+      '<p class="v-d">最高分 <b>' + (S.stats.bossBest || 0) + '</b></p><div class="actions"><button class="btn primary" id="boss-go">开始挑战</button></div></section>';
+  }
+  function bindBossIntro() {
+    $('#main').querySelectorAll('[data-back]').forEach(b => b.onclick = () => go('home'));
+    const g = $('#boss-go'); if (g) { g.onclick = startBoss; g.focus(); }
+  }
   function fmtTime(s) { s = Math.max(0, s); return Math.floor(s / 60) + ':' + pad(s % 60); }
   function loadItem() {
     const it = ITEM[sess.ids[sess.idx]];
@@ -422,6 +435,40 @@
     Object.assign(sess, { item: it, P, queue: bfs(P.root), qi: 0, done: new Set(), depth: depthMap(P.root), cuts: new Set(), rel: null, tries: 0, hint: false, revealed: false, itemMistakes: 0, itemXP: 0, itemHints: 0, finished: false, fb: null, fresh: null, nlog: [], curLog: null, relWrong: 0 });
   }
   const curNode = () => sess.queue[sess.qi];
+
+  /* A practice round survives a refresh or the phone closing the tab: progress is saved after every step
+     and the home page offers to continue. The timed challenge is not saved. */
+  const SKEY = 'paoding-session', SAVE_DAYS = 3;
+  function clearSaved() { try { localStorage.removeItem(SKEY); } catch (e) { /* ignore */ } }
+  function saveSess() {
+    if (!sess || sess.mode === 'boss' || sess.over) { clearSaved(); return; }
+    const o = { mode: sess.mode, ids: sess.ids, title: sess.title, idx: sess.idx, xpGain: sess.xpGain, results: sess.results, qi: sess.qi, itemMistakes: sess.itemMistakes, itemXP: sess.itemXP, itemHints: sess.itemHints, nlog: sess.nlog, anyReveal: !!sess.anyReveal, t: Date.now() };
+    if (sess.finished) {
+      if (sess.idx + 1 >= sess.ids.length) { clearSaved(); return; }
+      Object.assign(o, { idx: sess.idx + 1, qi: 0, itemMistakes: 0, itemXP: 0, itemHints: 0, nlog: [], anyReveal: false });
+    }
+    try { localStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) { /* storage full: skip */ }
+  }
+  function loadSaved() {
+    try {
+      const o = JSON.parse(localStorage.getItem(SKEY) || 'null');
+      if (!o || !Array.isArray(o.ids) || !o.ids.length || o.ids.some(id => !ITEM[id]) || o.idx >= o.ids.length || Date.now() - o.t > SAVE_DAYS * 864e5) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function resumeHTML() {
+    const o = loadSaved(); if (!o) return '';
+    return '<section class="resume"><p class="eyebrow">继续上次 · Resume</p><p class="resume-d"><b>' + esc(o.title) + '</b> · 第 ' + (o.idx + 1) + ' / ' + o.ids.length + ' 题' + (o.qi ? '，已切好 ' + o.qi + ' 层' : '') + '</p>' +
+      '<div class="actions"><button class="btn ghost" id="resume-x">不用了</button><button class="btn primary" id="resume-go">继续练习</button></div></section>';
+  }
+  function resumeSess() {
+    const o = loadSaved(); if (!o) { go('home'); return; }
+    sess = { mode: o.mode, ids: o.ids, title: o.title, idx: o.idx, xpGain: o.xpGain || 0, results: o.results || [], score: 0, combo: 0, bestCombo: 0, bossMistakes: 0, timeLeft: BOSS_TIME, over: false };
+    loadItem();
+    const qi = Math.min(o.qi || 0, sess.queue.length - 1);
+    Object.assign(sess, { qi, done: new Set(sess.queue.slice(0, qi)), itemMistakes: o.itemMistakes || 0, itemXP: o.itemXP || 0, itemHints: o.itemHints || 0, nlog: o.nlog || [], anyReveal: !!o.anyReveal });
+    go('practice');
+  }
 
   function renderPractice() {
     const m = $('#main'); const it = sess.item, P = sess.P, n = curNode();
@@ -436,6 +483,7 @@
     body += sess.finished ? finishHTML() : cutterHTML();
     m.innerHTML = '<section class="pv">' + top + dots + gloss + body + '</section>';
     bindPractice();
+    saveSess();
   }
   function cutterHTML() {
     const P = sess.P, n = curNode(), boss = sess.mode === 'boss';
@@ -465,12 +513,31 @@
     const askLink = askOn() && sess.fb && sess.fb.kind !== 'ok' ? '<button class="ask-inline" id="pv-ask">有疑问？问老师</button>' : '';
     return '<div class="cutter-card"><p class="ct-label"><span class="layer">第 ' + layer + ' 层</span>点击词语之间的空隙下刀' + (n.children.length > 2 ? '' : '') + '</p>' +
       '<div class="cutter ' + P.lang + '" role="group" aria-label="切分区">' + cut + '</div>' +
+      '<div class="fb-slot" aria-live="polite">' + fb + askLink + '</div>' +
       '<p class="ct-label">再判断切出的部分是什么关系</p><div class="rels">' + rels + '</div>' +
-      '<div aria-live="polite">' + fb + askLink + '</div><div class="actions">' + actions + '</div></div>';
+      '<div class="actions">' + actions + '</div></div>';
+  }
+  // Something would be lost by leaving: a running challenge, or layers already cut in this sentence.
+  function hasUnsaved() { return !!sess && !sess.over && (sess.mode === 'boss' ? true : !sess.finished && (sess.done.size > 0 || sess.tries > 0)); }
+  // explicit = the ‹ 结束 button (the round is dropped); a tab or the logo keeps a practice round for 继续上次.
+  function leavePractice(then, explicit) {
+    if (view !== 'practice' || !hasUnsaved()) { if (explicit) { clearSaved(); sess = null; } then(); return; }
+    if ($('#pv-confirm')) return;
+    const boss = sess.mode === 'boss';
+    const box = document.createElement('div');
+    box.className = 'confirm'; box.id = 'pv-confirm'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', '确认结束');
+    box.innerHTML = '<p>' + (boss ? '结束挑战？这一局不计分，也不会更新最高分。' : '结束练习？这一句已经切好的层不会保存。') + '</p><div class="actions"><button class="btn" id="pv-stay">继续' + (boss ? '挑战' : '练习') + '</button><button class="btn danger" id="pv-leave">结束</button></div>';
+    $('.pv-top').after(box);
+    $('#pv-stay').focus();
+    $('#pv-stay').onclick = () => { box.remove(); };
+    $('#pv-leave').onclick = () => {
+      if (boss) { sess.over = true; if (bossTimer) { clearInterval(bossTimer); bossTimer = null; } toast('已结束，本局不计分'); }
+      clearSaved(); sess = null; then();
+    };
   }
   function bindPractice() {
     const m = $('#main');
-    $('#pv-quit').onclick = () => { if (sess.mode === 'boss' && !sess.over) endBoss(false); else go('home'); };
+    $('#pv-quit').onclick = () => leavePractice(() => go('home'), true);
     m.querySelectorAll('.gap').forEach(b => b.onclick = () => {
       const g = +b.dataset.g; if (sess.cuts.has(g)) sess.cuts.delete(g); else sess.cuts.add(g);
       b.classList.toggle('cut'); b.setAttribute('aria-pressed', sess.cuts.has(g));
@@ -610,7 +677,9 @@
     if (sess.mode !== 'boss' && sess.tries === 2) html += '<p class="fb-note">实在想不出，可以点“看答案”。</p>';
     setFb('err', html);
   }
-  function setFb(kind, html) { sess.fb = { kind, html }; renderPractice(); }
+  function setFb(kind, html) { sess.fb = { kind, html }; renderPractice(); showFb(); }
+  // Bring the feedback into view on small screens without jumping the page when it is already visible.
+  function showFb() { const f = $('#main .fb'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
   function hint() {
     const n = curNode(); sess.hint = true; sess.itemHints++; nodeLog().hint = true;
     const parts = n.children.length;
@@ -628,7 +697,7 @@
     const A = spanText(sess.P, sp[0][0], sp[0][1]), B = spanText(sess.P, sp[1][0], sp[1][1]);
     sess.fb = { kind: 'info', html: '答案：' + parts + ' — ' + REL[n.rel].zh + '。' + esc(ACTUAL[n.rel](A, B, n.rev)) };
     if (sess.mode === 'boss') sess.fb.html = '两次未中，看看答案：' + parts + ' — ' + REL[n.rel].zh + '。';
-    renderPractice();
+    renderPractice(); showFb();
   }
   function advanceNode(pts) {
     const n = curNode();
@@ -640,6 +709,7 @@
     const wasRevealed = sess.revealed; sess.revealed = false;
     if (wasRevealed) sess.anyReveal = true;
     if (sess.qi >= sess.queue.length) { finishItem(); return; }
+    if (!wasRevealed) sess.fb = { kind: 'ok', html: '<b>✓ 这一刀切对了</b>：' + esc(REL[n.rel].zh) + (pts ? ' · +' + pts + (sess.mode === 'boss' ? ' 分' : ' XP') : '') + '。接着切下一层。' };
     renderPractice();
     if (!reduceMotion()) setTimeout(() => { sess && (sess.fresh = null); }, 50);
   }
@@ -693,6 +763,7 @@
     else if (a === 'again') { if (sess.mode === 'boss') startBoss(); else go('home'); }
   }
   function roundSummary() {
+    clearSaved();
     const clean = sess.results.filter(r => r.clean).length;
     $('#main').innerHTML = '<section class="summary"><p class="eyebrow">本轮小结 · ' + esc(sess.title) + '</p><h1 class="page-title">' + clean + ' / ' + sess.results.length + ' 句零失误</h1><p class="big-xp">+' + sess.xpGain + ' XP</p>' +
       '<ul class="sum-list">' + sess.ids.map((id, i) => '<li><span class="mk ' + (sess.results[i] && sess.results[i].clean ? 'ok' : 'err') + '"></span>' + esc(itemText(ITEM[id])) + '</li>').join('') + '</ul>' +
@@ -1092,10 +1163,9 @@
   document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     const v = a.dataset.v;
-    if (view === 'practice' && sess && sess.mode === 'boss' && !sess.over) endBoss(false);
-    if (v === 'boss') startBoss(); else go(v);
+    leavePractice(() => go(v === 'boss' ? 'bossintro' : v));
   }));
-  $('#hd-home').addEventListener('click', e => { e.preventDefault(); go('home'); });
+  $('#hd-home').addEventListener('click', e => { e.preventDefault(); leavePractice(() => go('home')); });
   const askBtn = $('#hd-ask'); if (askBtn) { askBtn.hidden = !askOn(); askBtn.addEventListener('click', openAsk); }
   window.addEventListener('online', () => { flushAsk(); flushEvents(); fetchInbox(); }); setTimeout(flushAsk, 3000);
   if (askOn()) {

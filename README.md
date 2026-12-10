@@ -20,7 +20,14 @@ A gamified practice web app for 层次分析 (IC analysis) of Chinese and Englis
 | **问老师** | Button in the header, under feedback, and on the completion card. It sends the student's question with their name and class, the sentence, the layer, every attempt, the correct answer, the feedback they saw, and a screenshot, all to your Google Sheet. Setup: [`apps-script/README-问老师.md`](apps-script/README-问老师.md). Hidden until `askUrl` is set in `data/config.js`. Questions typed offline are sent when the phone reconnects. |
 | **Gamification** | XP and five levels from 庖丁解牛 (学徒 → 族庖 → 良庖 → 庖丁 → 游刃有余), a daily goal of 5 sentences, a streak, 9 badges, and per-sentence verdicts (刀刃若新 / 良庖之刀 / 族庖之刀). |
 
-Progress lives only in each student's browser (`localStorage`). There are no logins and no personal data, so there are no PDPA concerns. Clearing browser data resets progress.
+Progress (XP, mistakes, mastery) is kept in each student's browser (`localStorage`). Clearing browser data resets it.
+
+**Personal data (PDPA).** When `askUrl` is set in `data/config.js` (as it is for RVHS), students enter their name and class on first use, and the app sends these to the teacher's Google Sheet:
+- name, class and a random device ID;
+- practice activity: each sentence attempted, first-try accuracy and the relations confused, concept cards collected, challenge scores, PDF reports made, and the days the app was opened;
+- anything sent through 问老师: the question, the attempts on that sentence and, if the student leaves the box ticked, a screenshot of the screen.
+
+The sign-in screen tells students this. Only the H2 Translation teaching team can open the Sheet, and records are deleted once the cohort finishes the course (end of JC2). The 学习记录 PDF is made on the student's own device and leaves it only if the student shares it. With `askUrl` empty, nothing leaves the device.
 
 ## Deploy on GitHub Pages (about 5 minutes)
 

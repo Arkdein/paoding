@@ -7,7 +7,7 @@
  *   [述宾 咬死^了 猎人]^的      ^的 after a bracket: particle attached to the whole block on its left
  *   and^  和^  that^  whom^   particle attached to the word on its RIGHT (conjunction, relative pronoun)
  * Relations: 主谓 述宾 述补 定中 状中 并列 连动 介宾 方位 数量   (aliases: 动宾 联合 连谓 中补)
- * House conventions (from the RVHS answer keys):
+ * House conventions (from the course answer keys):
  *   - 兼语句 → 述宾 + 主谓: [述宾 叫 [主谓 他 来]]
  *   - 能愿动词 takes a 宾语: [述宾 愿意 [述宾 参加 …]]
  *   - 数量词 is cut: [数量 一 个]

@@ -1,6 +1,6 @@
 # 庖丁 · 层次分析练习
 
-A gamified practice web app for 层次分析 (IC analysis) of Chinese and English sentences, built for the RVHS H2 Translation linguistics module (3-4 语法学).
+A gamified practice web app for 层次分析 (IC analysis) of Chinese and English sentences, built for the linguistics module (3-4 语法学) of a Singapore JC H2 Translation course.
 
 > 依乎天理，批大郤，导大窾，因其固然。——《庄子·养生主》
 > Find the natural joints of a sentence and cut there.
@@ -22,7 +22,7 @@ A gamified practice web app for 层次分析 (IC analysis) of Chinese and Englis
 
 Progress (XP, mistakes, mastery) is kept in each student's browser (`localStorage`). Clearing browser data resets it.
 
-**Personal data (PDPA).** When `askUrl` is set in `data/config.js` (as it is for RVHS), students enter their name and class on first use, and the app sends these to the teacher's Google Sheet:
+**Personal data (PDPA).** When `askUrl` is set in `data/config.js` (as it is on the live site), students enter their name and class on first use, and the app sends these to the teacher's Google Sheet:
 - name, class and a random device ID;
 - practice activity: each sentence attempted, first-try accuracy and the relations confused, concept cards collected, challenge scores, PDF reports made, and the days the app was opened;
 - anything sent through 问老师: the question, the attempts on that sentence and, if the student leaves the box ticked, a screenshot of the screen.

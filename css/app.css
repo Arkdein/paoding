@@ -471,6 +471,8 @@ a.btn.primary { color: var(--blade-ink); }
 .ft .ad { margin-top: 6px; }
 .ft .ad-mark { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
 .ft .ad-mark:hover { text-decoration: underline; }
+.ft .fb { color: inherit; text-decoration: none; font-size: inherit; display: inline-flex; align-items: center; min-height: 0; padding: 0; }
+.ft .fb:hover { text-decoration: underline; }
 .ft .ad-mark svg { flex: none; }
 
 /* ---------- feedback under the cutter, resume card, challenge intro ---------- */
